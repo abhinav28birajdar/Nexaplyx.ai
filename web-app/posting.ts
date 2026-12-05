@@ -1,6 +1,4 @@
 export type Posting = { url: string; title: string; company: string; location: string; sections: string[]; importNotice?: string }
-export type Candidate = { name: string; email: string; facts: string }
-export type TrackedJob = Posting & { status: 'Preparing' | 'Applied' | 'Interview' | 'Closed' }
 
 export function canonicalPosting(raw: string) {
   try {

@@ -40,4 +40,4 @@ class Answer(Input):
 
 
 class Action(Input):
-    action: Literal["approve", "cancel", "resume"]
+    action: Literal["approve", "cancel", "resume", "pause"]

@@ -139,6 +139,28 @@ def test_cloud_worker_modes(employer,mode,expected):
         assert not records
 
 
+def test_multistep_submission_reuses_verified_profile_answers(employer):
+    records,settings=employer
+    settings["steps"]=True
+    repo=RunStore("autonomous")
+    repo.profile["application_fields"]={"current_company":"Example Co","notice_days":"30"}
+    detail=repo.execute()
+    assert repo.row["state"]=="applied",repo.events
+    assert detail["receipt"]=="EMP-4242"
+    assert len(records)==len(settings["drafts"])==1
+    assert b"%PDF-" in settings["drafts"][0]
+    assert b"notice=30" in records[0] and b"draft_id=draft-42" in records[0]
+
+
+def test_reference_contact_is_not_filled_from_candidate_profile(employer):
+    records,settings=employer
+    settings["extra"]='<fieldset><legend>Emergency contact</legend><label>Phone<input name="phone" required></label></fieldset>'
+    repo=RunStore("autonomous")
+    repo.profile["application_fields"]={"phone":"555-0100"}
+    repo.execute()
+    assert repo.row["state"]=="blocked" and not records
+
+
 def test_unknown_receipt_after_transmission(employer):
     records,settings = employer
     settings["receipt"]="Thank you for your time"

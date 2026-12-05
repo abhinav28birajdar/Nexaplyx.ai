@@ -184,9 +184,16 @@ async def form_payload(page, profile, resume, cover_letter, previous, ask):
             raise PortalError("The form contains an unrecognized or hidden field.")
         title = await field_label(field)
         label = re.sub(r"[\s_*-]+", " ", title or name).strip().lower()
-        if kind in ("text", "email", "tel", "url", "select-one") and label in CONTACT_LABELS:
+        profile_fields = profile.get("application_fields") or {}
+        contact_control = kind in ("text", "email", "tel", "url", "select-one", "textarea")
+        explicit_notice = label == "notice period in days" and profile_fields.get("notice_days")
+        screening = label == "notice period in days" and not explicit_notice
+        if label in CONTACT_LABELS and not screening and (contact_control or kind == "number" and explicit_notice):
+            legends = await field.locator("xpath=ancestor::fieldset/legend").all_text_contents()
+            if re.search(r"reference|referee|emergency contact|supervisor|recruiter", " ".join([name,*legends]), re.I):
+                raise PortalError("Review whose contact information the employer requests.")
             key = CONTACT_LABELS[label]
-            value = profile.get(key) or (profile.get("application_fields") or {}).get(key)
+            value = profile.get(key) or profile_fields.get(key)
             if not value:
                 if (await field.input_value() or await field.get_attribute("required") is not None
                         or await field.get_attribute("aria-required") == "true"):

@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><title>NEXAPLYX Application Assistant</title>
+<style>
+:root{color-scheme:light dark;font:15px system-ui}body{width:310px;margin:16px}h1{font-size:20px}label,button,input{display:block;margin:7px 0}button,input{font:inherit}button{padding:6px 10px;cursor:pointer}button.primary{background:#be123c;color:white;border:0;border-radius:5px}p{overflow-wrap:anywhere}
+</style>
+<h1>Application assistant</h1>
+<p id="host"></p>
+<form id="profile">
+<label>Full name<input id="name" required maxlength="160" autocomplete="name"></label>
+<label>Application email<input id="email" required type="email" maxlength="254" autocomplete="email"></label>
+<button>Use these details for this browser session</button>
+</form>
+<button id="import" hidden>Use saved workspace contact details</button>
+<button class="primary" id="fill">Fill matching fields on this page</button>
+<label>Document to attach<select id="kind"><option value="resume">Résumé</option><option value="letter">Cover letter</option></select></label>
+<label>Choose a PDF<input id="pdf" type="file" accept=".pdf,application/pdf"></label>
+<button id="attach">Attach to the matching field</button>
+<button id="apply">Open employer application form</button>
+<button id="queue">Open this job in NEXAPLYX</button>
+<button id="clear">Forget contact details</button>
+<p id="status" role="status"></p>
+<script src="fill.js"></script><script src="popup.js"></script></html>

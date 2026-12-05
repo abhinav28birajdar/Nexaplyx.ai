@@ -178,11 +178,17 @@ class Repository:
                     raise Conflict("Choose an option from the employer's list.")
                 detail.setdefault("answers", {})[answer.prompt] = answer.answer
                 updates = {"state":"queued","detail":packed(detail)}
-            elif action == "resume" and state == "blocked":
+            elif action == "pause" and state in ("queued", "running"):
+                updates = {"state":"paused"}
+            elif action == "resume" and state in ("paused", "blocked"):
                 updates = {"state":"queued"}
             else:
                 raise Conflict("This action is unavailable for the current application state.")
             updated = self.patch("job_queue", key, {**updates,"generation":job["generation"]+1,"expires":0}, tx)
+            if state == "running" and action in ("pause", "cancel"):
+                lock = self.owned("worker_leases", owner, owner, tx)
+                if lock["job"] == key:
+                    self.patch("worker_leases", owner, {"expires":0}, tx)
             self.event(job, "Candidate requested "+action, tx)
         return updated
 

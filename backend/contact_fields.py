@@ -9,4 +9,8 @@ CONTACT_LABELS = {
     "linkedin": "linkedin", "linkedin profile": "linkedin", "linkedin url": "linkedin",
     "portfolio": "portfolio", "portfolio url": "portfolio", "github url": "github",
     "school": "school", "university": "school", "degree": "degree", "field of study": "field_of_study",
+    "notice period in days": "notice_days", "expected salary": "expected_salary",
+    "preferred location": "preferred_location", "preferred job title": "preferred_role",
+    "work authorization": "work_authorization", "certifications": "certifications",
+    "github": "github", "github profile": "github",
 }

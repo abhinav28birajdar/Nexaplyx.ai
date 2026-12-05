@@ -18,6 +18,10 @@ Tested 4 December 2026. The Next.js production build passed locally and on Verce
 
 ## Remaining acceptance work
 
+The Chrome extension and the worker are separate execution paths. Controlled Chromium tests cover labelled contact inputs, an accessible question heading, existing answers, emergency contacts and an authentication handoff. A question layout resembling a hosted form does not establish live Google Forms compatibility. A repository state-transition test covers pausing a running job before transmission, releasing its lease, resuming without granting approval and refusing a pause after transmission. The matching gateway advertises pause support to the web client.
+
+ApplyPilot's staged workflow and separate fill-only mode informed the distinction between preparation and sending. Its repository lists an AGPL-3.0 license and dependencies on external browser and model tools. This implementation uses the existing Playwright runtime and Chrome's Manifest V3 APIs directly. [ApplyPilot](https://github.com/Pickle-Pixel/ApplyPilot)
+
 The free Singapore Appwrite project now contains the 11 schema tables and private candidate file bucket. The console returned matching column types, sizes, indexes, enabled row security, and empty table-wide permissions for all 11. The bucket reported file security, encryption and antivirus enabled. The registered preview origin received the expected unauthenticated 401 from the regional account API with the correct CORS header.
 
 The production gateway runs as an Appwrite Function. Verified-account profile persistence was exercised on the earlier preview. File isolation between two live accounts, transactions across worker restarts and realtime events still need end-to-end checks. The worker is staged pending a Linux host. Live Gemini and Gmail each require their own provider configuration.

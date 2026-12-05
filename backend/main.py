@@ -90,7 +90,7 @@ def workspace(user=Depends(owner), repo=Depends(repository)):
         profile = None
     jobs = [public_job(j) for j in repo.mine("job_queue",user)]
     recent = repo.list("worker_registry",[Query.greater_than("seen",int(time.time())-150),Query.limit(1)])
-    return {"profile":profile,"jobs":jobs,"worker_online":bool(recent),
+    return {"profile":profile,"jobs":jobs,"can_pause":True,"extended_profile":True,"worker_online":bool(recent),
             "documents":[{"id":d["$id"],"name":d["filename"],"kind":d["kind"],"job":d["job"]}
                          for d in repo.mine("documents",user)]}
 

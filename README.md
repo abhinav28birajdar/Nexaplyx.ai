@@ -16,6 +16,16 @@ Public posting readers cover selected Greenhouse, Lever, Ashby, SmartRecruiters 
 
 ## Development
 
+### Chrome extension
+
+Download or clone this repository. Open `chrome://extensions`, enable Developer mode, click **Load unpacked**, and select `chrome-extension`. Pin the NEXAPLYX Application Assistant. The extension works independently for contact-field filling with a name and email you enter in the popup.
+
+To use saved profile details, visit the [candidate profile](https://nexaplyx-ai.vercel.app/workspace/profile), save a verified profile with employer sharing enabled, and click **Use saved workspace contact details** in the extension. On an employer page, check the displayed hostname and click **Fill matching fields on this page**. Review the page before continuing. Reopen the popup after navigation. Imported details are a snapshot held in Chrome session storage. Import again after editing your profile, or click **Forget contact details** to clear it.
+
+**Open employer application form** follows a single visible Apply link on the same origin. For an upload, choose the document type and PDF, then click **Attach to the matching field**. An ambiguous destination or field requires a selection on the employer page. **Open this job in NEXAPLYX** carries the current URL into the new-application form. Choose a mode and start the run there. The Appwrite queue and cloud worker handle unattended execution and receipt tracking.
+
+### Local services
+
 Install Python 3.12 and Node 22. Run the following from the repository root.
 
 ```sh
