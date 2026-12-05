@@ -57,8 +57,9 @@ async def execute(repo, claim):
     async def step(message,state="running", **options):
         await asyncio.to_thread(repo.progress,claim,message,state=state,detail=detail,**options)
 
-    async def before_send(index, final):
+    async def before_send(index, final, validated_fields):
         nonlocal sent
+        detail["form_progress"] = {"page":index,"validated_fields":validated_fields,"final_page":final}
         await step("Authorized final submission" if final else f"Authorized form step {index}",send=True)
         sent = True
 

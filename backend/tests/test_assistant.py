@@ -6,7 +6,7 @@ import os
 import pytest
 from playwright.sync_api import sync_playwright
 
-from backend.cloud import Conflict, Repository
+from backend.cloud import Conflict, OwnerBusy, Repository
 
 
 def test_pause_invalidates_claim_and_preserves_consent():
@@ -25,6 +25,29 @@ def test_pause_invalidates_claim_and_preserves_consent():
     job["sent"]=True
     with pytest.raises(Conflict):
         Repository.action(repo,"owner","job","pause")
+
+
+def test_worker_can_claim_after_a_page_of_busy_candidates():
+    jobs=[{"$id":str(i).zfill(4),"state":"queued","owner":"busy","expires":0,
+           "attempt":0,"sent":False,"generation":1} for i in range(129)]
+    jobs[-1]["owner"]="available"
+    starts=[]
+    reservations=[]
+    def list_page(table, queries):
+        start=len(starts)*64
+        starts.append(start)
+        assert start==0 or jobs[start-1]["$id"] in queries[-1]
+        return jobs[start:start+64]
+    def reserve(row,*args):
+        reservations.append(row["owner"])
+        if row["owner"]=="busy":
+            raise OwnerBusy()
+    repo=SimpleNamespace(list=list_page,transaction=lambda:nullcontext("tx"),
+        get=lambda table,key,tx:jobs[int(key)],reserve_user=reserve,
+        patch=lambda table,key,values,tx:{**jobs[int(key)],**values},event=lambda *args:None)
+    repo.eligible_jobs=lambda now:Repository.eligible_jobs(repo,now)
+    assert Repository.claim(repo,"worker")["owner"]=="available"
+    assert starts==[0,64,128] and reservations==["busy","available"]
 
 
 def test_extension_fills_dynamic_fields_without_overwriting_or_submitting():

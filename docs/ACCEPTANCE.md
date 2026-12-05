@@ -22,6 +22,8 @@ The Chrome extension and the worker are separate execution paths. Controlled Chr
 
 ApplyPilot's staged workflow and separate fill-only mode informed the distinction between preparation and sending. Its repository lists an AGPL-3.0 license and dependencies on external browser and model tools. This implementation uses the existing Playwright runtime and Chrome's Manifest V3 APIs directly. [ApplyPilot](https://github.com/Pickle-Pixel/ApplyPilot)
 
+The controlled two-page employer received the generated PDF on page one, then the draft identifier and the verified notice period on page two. Only a unique employer receipt closed the run as applied. Additional regression checks exercise dashboard notice deduplication and a queue containing 128 jobs for a busy owner ahead of an eligible job. These are controlled correctness checks. Production throughput and latency under concurrent Appwrite workers still require a hosted load test.
+
 The free Singapore Appwrite project now contains the 11 schema tables and private candidate file bucket. The console returned matching column types, sizes, indexes, enabled row security, and empty table-wide permissions for all 11. The bucket reported file security, encryption and antivirus enabled. The registered preview origin received the expected unauthenticated 401 from the regional account API with the correct CORS header.
 
 The production gateway runs as an Appwrite Function. Verified-account profile persistence was exercised on the earlier preview. File isolation between two live accounts, transactions across worker restarts and realtime events still need end-to-end checks. The worker is staged pending a Linux host. Live Gemini and Gmail each require their own provider configuration.

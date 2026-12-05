@@ -23,6 +23,10 @@ class Conflict(Exception):
     pass
 
 
+class OwnerBusy(Conflict):
+    pass
+
+
 class Missing(Exception):
     pass
 
@@ -195,11 +199,23 @@ class Repository:
     def heartbeat(self, worker):
         self.tables.upsert_row(self.db,"worker_registry",worker,{"seen":int(time.time())},permissions=[])
 
+    def eligible_jobs(self, now):
+        filters = [Query.equal("state",["running","queued"]),Query.less_than_equal("expires",now),
+                   Query.order_asc("$id"),Query.limit(64)]
+        cursor = None
+        while True:
+            page = self.list("job_queue", filters + ([Query.cursor_after(cursor)] if cursor else []))
+            yield from page
+            if len(page) < 64:
+                return
+            cursor = page[-1]["$id"]
+
     def claim(self, worker):
         now = int(time.time())
-        candidates = self.list("job_queue",[Query.equal("state",["running","queued"]),
-                               Query.less_than_equal("expires",now),Query.order_asc("expires"),Query.limit(64)])
-        for item in candidates:
+        busy_owners = set()
+        for item in self.eligible_jobs(now):
+            if item["state"] == "queued" and item["owner"] in busy_owners:
+                continue
             try:
                 with self.transaction() as tx:
                     job = self.get("job_queue",item["$id"],tx)
@@ -214,6 +230,8 @@ class Repository:
                         "generation":job["generation"]+1,"attempt":job["attempt"]+1,"expires":now+120},tx)
                     self.event(job,"Worker claimed the application",tx)
                 return claimed
+            except OwnerBusy:
+                busy_owners.add(item["owner"])
             except Conflict:
                 continue
             except AppwriteException as exc:
@@ -226,7 +244,7 @@ class Repository:
         try:
             lock = self.get("worker_leases",owner,tx)
             if lock["expires"]>now and lock["job"]!=job["$id"]:
-                raise Conflict("Another application is running.")
+                raise OwnerBusy("Another application is running.")
             self.patch("worker_leases",owner,{"job":job["$id"],"expires":now+120},tx)
         except Missing:
             self.insert("worker_leases",owner,owner,{"job":job["$id"],"expires":now+120},tx)

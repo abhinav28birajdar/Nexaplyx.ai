@@ -8,6 +8,8 @@ NEXAPLYX prepares job applications from a verified candidate profile. The cloud 
 
 Production deploys from `main` on Vercel. The Appwrite Function serves the workspace API. The browser worker is currently offline, so saved jobs stay in the queue. Email and password are the production sign-in method. Google login requires a configured Appwrite OAuth provider and a build with `NEXT_PUBLIC_GOOGLE_LOGIN_ENABLED=true`. [Appwrite Web SDK](https://github.com/appwrite/sdk-for-web)
 
+While a workspace tab is open, status changes appear in the dashboard. Select **View application** to see the job and its execution history. The worker records the current form page and the number of distinct fields validated before sending it. A verified employer reference appears after successful submission. If a request may have reached the employer without a verifiable receipt, the tracker asks you to check the portal.
+
 1. Sign in, verify your email, and save a candidate profile. Import a résumé or enter verified facts. Choose your cloud and submission permissions.
 2. Paste a public employer URL. Research mode reads the role, résumé mode generates PDF and DOCX documents, review mode pauses for approval, and autonomous mode can submit a supported form with permission.
 3. Follow the application in the tracker. Answer a required screening question, review documents or cancel an unsent run. An application is marked applied only when the employer returns a unique reference.
@@ -34,6 +36,7 @@ python -m pip install -r backend/requirements.txt pytest
 python -m playwright install chromium --only-shell
 python -m backend.provision --plan
 python -m pytest -q backend/tests
+node --experimental-strip-types --test web-app/tests/application-updates.test.mjs
 npm run build
 ```
 

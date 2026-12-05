@@ -269,7 +269,7 @@ def receipt(status, headers, body):
     return refs.pop()
 
 
-async def submit(url, profile, resume, cover_letter, expected_posting, before_send, progress=None, ask=None, observe=None):
+async def submit(url, profile, resume, cover_letter, expected_posting, before_send, ask=None, observe=None):
     page_url, tree = await asyncio.to_thread(application_page, url, expected_posting)
     async with async_playwright() as playwright:
         channel = "chrome" if os.getenv("NEXAPLYX_BROWSER_CHANNEL") == "chrome" else None
@@ -293,9 +293,7 @@ async def submit(url, profile, resume, cover_letter, expected_posting, before_se
                         raise PortalError("The form repeated a step or exceeded ten pages. Check the employer portal.")
                     seen.add(signature)
                     await asyncio.to_thread(public_portal.check_access, destination)
-                    await before_send(step, final)
-                    if progress:
-                        await progress(step, final)
+                    await before_send(step, final, len(completed))
                     status, headers, response = await asyncio.to_thread(public_portal.exchange, destination, "POST", body, content_type)
                     if final:
                         return receipt(status, headers, response)

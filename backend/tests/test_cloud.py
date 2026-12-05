@@ -147,6 +147,7 @@ def test_multistep_submission_reuses_verified_profile_answers(employer):
     detail=repo.execute()
     assert repo.row["state"]=="applied",repo.events
     assert detail["receipt"]=="EMP-4242"
+    assert detail["form_progress"]=={"page":2,"validated_fields":5,"final_page":True}
     assert len(records)==len(settings["drafts"])==1
     assert b"%PDF-" in settings["drafts"][0]
     assert b"notice=30" in records[0] and b"draft_id=draft-42" in records[0]

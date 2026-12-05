@@ -1,5 +1,7 @@
 'use client'
 import Link from 'next/link'
+import {useRouter} from 'next/navigation'
+import {ApplicationNotices} from './application-notices'
 import { useEffect, useState, type FormEvent } from 'react'
 import { QueryClient, QueryClientProvider, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Channel, Realtime } from 'appwrite'
@@ -12,7 +14,7 @@ import { GmailSettings } from './gmail-settings'
 import { AccountPanel,type User } from './account-panel'
 import { ProfileEditor,type Profile } from './profile-editor'
 
-type Job={id:string;url:string;mode:string;state:string;updated:string;sent:boolean;detail:{title?:string;company?:string;receipt?:string;question?:{id:string;title:string;kind:string;choices:string[]};coverage?:{percent:number};files?:Record<string,string>}}
+type Job={id:string;url:string;mode:string;state:string;updated:string;sent:boolean;detail:{form_progress?:{page:number;validated_fields:number;final_page:boolean};title?:string;company?:string;receipt?:string;question?:{id:string;title:string;kind:string;choices:string[]};coverage?:{percent:number};files?:Record<string,string>}}
 type JobDetail=Job&{events:{message:string;at:string}[]}
 type Workspace={can_pause?:boolean;extended_profile?:boolean;profile:Profile|null;jobs:Job[];worker_online:boolean;documents:{id:string;name:string;kind:string;job:string}[]}
 const labels:Record<string,string>={dashboard:'Overview',new:'New application',profile:'Candidate profile',onboarding:'Onboarding',queue:'Job queue',tracker:'Application tracker',live:'Run details',documents:'Document manager',answers:'Employer questions',analytics:'Career analytics',notifications:'Activity',settings:'Account and permissions',help:'Help and diagnostics'}
@@ -38,6 +40,7 @@ function WorkspaceScreen({section}:{section:string}){
     }
     setJobDraft(sessionStorage.getItem('nexaplyx-job-draft')||'')
   },[section])
+  const router=useRouter()
   const cache=useQueryClient(), selected=useSelection(s=>s.id),select=useSelection(s=>s.select)
   async function refreshUser(){try{setUser(await account!.get())}catch{setUser(null)}finally{setReady(true)}}
   useEffect(()=>{if(account)void refreshUser()},[])
@@ -69,6 +72,7 @@ function WorkspaceScreen({section}:{section:string}){
   const title=labels[section]||'Account access'
   return <div className="cloud-shell"><aside className="cloud-nav"><strong>Career workspace</strong><nav aria-label="Workspace">{nav.map(([k,Icon])=><Link key={k} href={'/workspace/'+k} aria-current={section===k?'page':undefined}><Icon size={16}/>{labels[k]}</Link>)}</nav></aside>
     <div className="cloud-main"><div className="workspace-head"><h1>{title}</h1>{data&&<span className="worker-status">{data.worker_online?'Worker online':'Worker offline'}</span>}</div>
+    {data&&user?.emailVerification&&<ApplicationNotices key={user.$id} jobs={data.jobs} select={id=>{select(id);router.push('/workspace/tracker')}}/>}
     {section==='help'?<Help/>:!ready?<p role="status">Checking your session…</p>:authPage||!user?.emailVerification?<AccountPanel section={section} user={user} refresh={refreshUser}/>:<>
     {section==='settings'&&<><AccountPanel section={section} user={user} refresh={refreshUser}/><GmailSettings/></>}
     {workspace.error?<p className="feedback error" role="alert">{msg(workspace.error)} <button onClick={()=>workspace.refetch()}>Retry</button></p>:!data?<p role="status">Loading your workspace…</p>:<>
@@ -84,6 +88,7 @@ function WorkspaceScreen({section}:{section:string}){
       {active&&<div className="run-detail"><h3>{active.detail.title||'Application details'}</h3><a href={active.url} target="_blank" rel="noreferrer">Open employer posting</a><p>{stateName(active.state)} · {active.mode}</p>
       {Object.entries(active.detail.files||{}).map(([name,id])=><button className="secondary" key={id} onClick={()=>download(id,name)}>{name}</button>)}
       {active.state==='running'&&<RunPreview key={active.id} job={active.id}/>}
+      {active.detail.form_progress&&<p>Form page {active.detail.form_progress.page}{active.detail.form_progress.final_page?' (final page)':''} � {active.detail.form_progress.validated_fields} distinct fields validated</p>}
       {active.detail.receipt&&<p>Employer reference <strong>{active.detail.receipt}</strong></p>}
       {active.state==='review'&&<button disabled={busy} onClick={()=>command('approve')}>Approve sending this application</button>}
       {data.can_pause&&['running','queued'].includes(active.state)&&!active.sent&&<button disabled={busy} onClick={()=>command('pause')}>Pause application</button>}
