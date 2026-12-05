@@ -88,7 +88,7 @@ function WorkspaceScreen({section}:{section:string}){
       {active&&<div className="run-detail"><h3>{active.detail.title||'Application details'}</h3><a href={active.url} target="_blank" rel="noreferrer">Open employer posting</a><p>{stateName(active.state)} Â· {active.mode}</p>
       {Object.entries(active.detail.files||{}).map(([name,id])=><button className="secondary" key={id} onClick={()=>download(id,name)}>{name}</button>)}
       {active.state==='running'&&<RunPreview key={active.id} job={active.id}/>}
-      {active.detail.form_progress&&<p>Form page {active.detail.form_progress.page}{active.detail.form_progress.final_page?' (final page)':''} · {active.detail.form_progress.validated_fields} distinct fields validated</p>}
+      {active.detail.form_progress&&<p>Form page {active.detail.form_progress.page}{active.detail.form_progress.final_page?' (final page)':''} &middot; {active.detail.form_progress.validated_fields} distinct fields validated</p>}
       {active.detail.receipt&&<p>Employer reference <strong>{active.detail.receipt}</strong></p>}
       {active.state==='review'&&<button disabled={busy} onClick={()=>command('approve')}>Approve sending this application</button>}
       {data.can_pause&&['running','queued'].includes(active.state)&&!active.sent&&<button disabled={busy} onClick={()=>command('pause')}>Pause application</button>}
